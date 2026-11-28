@@ -74,8 +74,8 @@ def generate_launch_description():
     )
 
     # GPS faults (poor accuracy, no data, data timeout) are only errors when something localizes
-    # on GPS, and nothing does: isaacbot_amr_indoor_nav_manager localizes on the lidar or the
-    # camera (or odometry). The isaacbot is usually indoors, where tens of metres of error are
+    # on GPS, and nothing does: isaacbot_amr_indoor_nav_manager localizes on the lidar (or
+    # odometry). The isaacbot is usually indoors, where tens of metres of error are
     # normal and the GPS may be switched off - reporting that as ERROR would turn the whole
     # isaacbot red for nothing.
     gps_required = LaunchConfiguration("gps_required")

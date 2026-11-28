@@ -3,7 +3,7 @@
 <package format="3">
   <name>isaacbot_amr_sensors_bringup</name>
   <version>1.0.0</version>
-  <description>Starts the Ardennes sensor payload (GNSS, lidar, RealSense camera) and its perception, selected by environment variables.</description>
+  <description>Starts the Ardennes sensor payload (GNSS, lidar) and its perception, selected by environment variables.</description>
   <maintainer email="potlogradu@gmail.com">radupotlog</maintainer>
   <license>Apache License 2.0</license>
 
@@ -13,7 +13,6 @@
   <exec_depend>launch_ros</exec_depend>
   <exec_depend>isaacbot_amr_gps</exec_depend>
   <exec_depend>isaacbot_amr_rs16_lidar</exec_depend>
-  <exec_depend>isaacbot_amr_realsense</exec_depend>
   <exec_depend>isaacbot_amr_perception_bringup</exec_depend>
 
   <export>

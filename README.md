@@ -14,10 +14,8 @@ isaacbots and missions, running in their own container (`ardennes-sensors`).
   lifecycle) and GPS fix health diagnostics (`isaacbot_amr_gps_node`).
 - [`isaacbot_amr_rs16_lidar`](isaacbot_amr_rs16_lidar/README.md) - RoboSense RS16 lidar in one lifecycle
   node: point cloud, `scan` projection and stream health, with `rs_driver` vendored.
-- [`isaacbot_amr_realsense`](isaacbot_amr_realsense/README.md) - Intel RealSense D435i: colour and depth
-  images, and the depth point cloud, with frames under the isaacbot's TF prefix.
 - [`isaacbot_amr_sensors_bringup`](isaacbot_amr_sensors_bringup/README.md) - `isaacbot_amr_sensors.launch.py`,
-  starts the drivers selected by `ISAACBOT_AMR_SYSTEM_USE_GPS` / `ISAACBOT_AMR_SYSTEM_USE_LIDAR` / `ISAACBOT_AMR_SYSTEM_USE_CAMERA`,
+  starts the drivers selected by `ISAACBOT_AMR_SYSTEM_USE_GPS` / `ISAACBOT_AMR_SYSTEM_USE_LIDAR`,
   then the perception on top of them (`isaacbot_amr_perception`).
 
 The GNSS heading alignment that GPS localization needs is not here. It needs `odom`, so it
@@ -34,12 +32,10 @@ git clone -b master https://github.com/isaacbotsrl/isaacbot_amr_sensors.git src/
 ```
 
 No package here builds against `isaacbot_amr_ros`. The platform is only needed at runtime: its URDF
-defines the `<namespace>/gps_link`, `<namespace>/lidar_link` and `<namespace>/camera_link`
-frames the drivers stamp.
+defines the `<namespace>/gps_link` and `<namespace>/lidar_link` frames the drivers stamp.
 
 `isaacbot_amr_sensors_bringup` also starts the perception layer, so the container clones
-[`isaacbot_amr_perception`](https://github.com/isaacbotsrl/isaacbot_amr_perception) next to this repo, and
-`isaacbot_amr_ros/isaacbot_amr_msgs` for its message types.
+[`isaacbot_amr_perception`](https://github.com/isaacbotsrl/isaacbot_amr_perception) next to this repo.
 
 ### Setup environment variables
 
@@ -52,7 +48,6 @@ export ISAACBOT_AMR_SYSTEM_NAMESPACE=isaacbot
 # Which drivers to start. All default to false.
 export ISAACBOT_AMR_SYSTEM_USE_GPS=true
 export ISAACBOT_AMR_SYSTEM_USE_LIDAR=true
-export ISAACBOT_AMR_SYSTEM_USE_CAMERA=true
 ```
 
 ### Clone dependency
@@ -62,7 +57,7 @@ vcs import src < src/isaacbot_amr_sensors/sensors_deps.repos
 ```
 
 The list is currently empty: `rs_driver` is vendored in `isaacbot_amr_rs16_lidar/3rdparty`, the
-GNSS driver is in-tree, and `realsense2_camera` comes from apt (rosdep).
+GNSS driver is in-tree.
 
 ### Build
 
@@ -87,8 +82,8 @@ ros2 launch isaacbot_amr_sensors_bringup isaacbot_amr_sensors.launch.py use_gps:
 
 #### Simulated isaacbot:
 
-Not needed. `isaacbot_amr_gazebo` publishes the same `<namespace>/scan`, `rslidar_points`, `gps/fix`
-and (with `ISAACBOT_AMR_SYSTEM_USE_CAMERA`) `camera/depth/points` from simulated sensors. Perception can still
+Not needed. `isaacbot_amr_gazebo` publishes the same `<namespace>/scan`, `rslidar_points` and `gps/fix`
+from simulated sensors. Perception can still
 run on them: `ros2 launch isaacbot_amr_perception_bringup isaacbot_amr_perception.launch.py`.
 
 ### Testing
@@ -107,7 +102,7 @@ A complete isaacbot is three repositories, one per container:
 - [`isaacbot_amr_ros`](https://github.com/isaacbotsrl/isaacbot_amr_ros) - the platform
   (`ardennes-platform`).
 - [`isaacbot_amr_sensors`](https://github.com/isaacbotsrl/isaacbot_amr_sensors) - this one, the sensor
-  payload: GNSS, lidar and camera drivers, plus `isaacbot_amr_perception` on top
+  payload: GNSS and lidar drivers, plus `isaacbot_amr_perception` on top
   (`ardennes-sensors`).
 - [`isaacbot_amr_orchestrator`](https://github.com/isaacbotsrl/isaacbot_amr_orchestrator) - the autonomy
   stack, Nav 2 and mission supervision (`ardennes-orchestrator`).

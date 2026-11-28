@@ -72,15 +72,6 @@ def generate_launch_description():
         description="Start the RoboSense RS16 lidar driver (true/false).",
     )
 
-    # ISAACBOT_AMR_SYSTEM_USE_CAMERA starts the RealSense driver here and gates the camera-based
-    # perception nodes (isaacbot_amr_perception).
-    use_camera = LaunchConfiguration("use_camera")
-    declare_use_camera_arg = DeclareLaunchArgument(
-        "use_camera",
-        default_value=EnvironmentVariable("ISAACBOT_AMR_SYSTEM_USE_CAMERA", default_value="false"),
-        description="Start the RealSense D435i driver and its perception nodes (true/false).",
-    )
-
     common_launch_arguments = {
         "log_level": log_level,
         "namespace": namespace,
@@ -107,24 +98,14 @@ def generate_launch_description():
         launch_arguments=common_launch_arguments,
     )
 
-    isaacbot_amr_realsense_launch = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(
-            PathJoinSubstitution(
-                [FindPackageShare("isaacbot_amr_realsense"), "launch", "isaacbot_amr_realsense.launch.py"]
-            )
-        ),
-        condition=IfCondition(env_flag(use_camera)),
-        launch_arguments={"namespace": namespace}.items(),
-    )
-
-    # Perception consumes the drivers' data: AprilTag and detection (camera), person tracking.
+    # Perception consumes the drivers' data: terrain slope from the lidar cloud.
     isaacbot_amr_perception_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             PathJoinSubstitution(
                 [FindPackageShare("isaacbot_amr_perception_bringup"), "launch", "isaacbot_amr_perception.launch.py"]
             )
         ),
-        launch_arguments={"namespace": namespace, "use_camera": use_camera}.items(),
+        launch_arguments={"namespace": namespace}.items(),
     )
 
     return LaunchDescription(
@@ -134,10 +115,8 @@ def generate_launch_description():
             declare_namespace_arg,
             declare_use_gps_arg,
             declare_use_lidar_arg,
-            declare_use_camera_arg,
             isaacbot_amr_gps_launch,
             isaacbot_amr_rs16_lidar_launch,
-            isaacbot_amr_realsense_launch,
             isaacbot_amr_perception_launch,
         ]
     )
